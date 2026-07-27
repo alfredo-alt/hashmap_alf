@@ -152,6 +152,30 @@ class LinkedList {
   }
 
   /**
+   * Returns the first value in the list for which `callback` returns a
+   * truthy result, similar to Array.prototype.find(). Useful when
+   * something other than strict equality is needed to match a value
+   * (e.g. searching by a property of an object stored in the list).
+   * @param {function(*, number): boolean} callback - receives
+   *   (value, index) for each node, in order.
+   * @returns {*} the first matching value, or `undefined` if none match.
+   */
+  find(callback) {
+    let current = this.headNode;
+    let index = 0;
+
+    while (current) {
+      if (callback(current.value, index)) {
+        return current.value;
+      }
+      current = current.nextNode;
+      index += 1;
+    }
+
+    return undefined;
+  }
+
+  /**
    * @param {*} value - the value to search for.
    * @returns {number} the index of the first node containing `value`,
    * or `-1` if no node matches.
@@ -229,6 +253,11 @@ class LinkedList {
    */
   insertAt(index, ...values) {
     if (index === 0) {
+      // prepend() attaches each new value at the very front, so
+      // prepending in the given order would reverse them (prepending
+      // 10 then 11 results in 11 -> 10). Reversing the values first
+      // means the last one prepended is the first one given, which
+      // restores the original left-to-right order.
       [...values].reverse().forEach((value) => this.prepend(value));
       return;
     }
@@ -260,6 +289,8 @@ class LinkedList {
       return;
     }
 
+    // Only one traversal here (to nodeBefore), instead of validating with
+    // getNodeAt(index) first and then walking again for nodeBefore.
     const nodeBefore = this.getNodeAt(index - 1);
 
     if (!nodeBefore || !nodeBefore.nextNode) {
@@ -269,4 +300,5 @@ class LinkedList {
     nodeBefore.nextNode = nodeBefore.nextNode.nextNode;
   }
 }
+
 export { Node, LinkedList };
