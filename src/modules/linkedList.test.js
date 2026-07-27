@@ -180,6 +180,40 @@ describe('contains functionality', () => {
   });
 });
 
+describe('find functionality', () => {
+  it('returns undefined for an empty list', () => {
+    const list = new LinkedList();
+    expect(list.find((value) => value === 1)).toBeUndefined();
+  });
+
+  it('returns the first value matching the callback', () => {
+    const list = new LinkedList();
+    list.append({ key: 'a', value: 1 });
+    list.append({ key: 'b', value: 2 });
+    list.append({ key: 'c', value: 3 });
+
+    const found = list.find((entry) => entry.key === 'b');
+    expect(found).toEqual({ key: 'b', value: 2 });
+  });
+
+  it('returns undefined when nothing matches', () => {
+    const list = new LinkedList();
+    list.append({ key: 'a', value: 1 });
+
+    expect(list.find((entry) => entry.key === 'z')).toBeUndefined();
+  });
+
+  it('returns the found object by reference, so mutating it updates the list', () => {
+    const list = new LinkedList();
+    list.append({ key: 'a', value: 1 });
+
+    const found = list.find((entry) => entry.key === 'a');
+    found.value = 999;
+
+    expect(list.at(0)).toEqual({ key: 'a', value: 999 });
+  });
+});
+
 describe('findIndex functionality', () => {
   it('returns -1 for an empty list', () => {
     const list = new LinkedList();
