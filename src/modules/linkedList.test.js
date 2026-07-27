@@ -403,3 +403,32 @@ describe('removeAt functionality', () => {
     expect(() => list.removeAt(2)).toThrow(RangeError);
   });
 });
+
+describe('iterator functionality (Symbol.iterator)', () => {
+  it('yields nothing for an empty list', () => {
+    const list = new LinkedList();
+    expect([...list]).toEqual([]);
+  });
+
+  it('yields every value in order with for...of', () => {
+    const list = new LinkedList();
+    list.append(1);
+    list.append(2);
+    list.append(3);
+
+    const collected = [];
+    for (const value of list) {
+      collected.push(value);
+    }
+    expect(collected).toEqual([1, 2, 3]);
+  });
+
+  it('works with spread syntax and Array.from', () => {
+    const list = new LinkedList();
+    list.append('a');
+    list.append('b');
+
+    expect([...list]).toEqual(['a', 'b']);
+    expect(Array.from(list)).toEqual(['a', 'b']);
+  });
+});

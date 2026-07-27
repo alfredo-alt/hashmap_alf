@@ -219,6 +219,27 @@ class LinkedList {
   }
 
   /**
+   * Makes LinkedList iterable with `for...of`, spread (`[...list]`),
+   * `Array.from(list)`, etc. -- walking the chain ONCE from head to
+   * tail, unlike calling `at(i)` in a loop (which re-walks from the
+   * head on every single call, making an O(n) pass turn into O(n^2)).
+   */
+  [Symbol.iterator]() {
+    let current = this.headNode;
+
+    return {
+      next() {
+        if (!current) {
+          return { value: undefined, done: true };
+        }
+        const value = current.value;
+        current = current.nextNode;
+        return { value, done: false };
+      },
+    };
+  }
+
+  /**
    * Internal helper: walks the chain to find the actual Node object at
    * a given index (as opposed to `at()`, which returns just its value).
    * Used by methods like `insertAt` that need to attach new nodes
