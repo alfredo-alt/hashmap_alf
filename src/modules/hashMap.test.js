@@ -38,3 +38,49 @@ describe('hash functionality', () => {
     expect(Number.isSafeInteger(hashCode)).toBe(true);
   });
 });
+
+describe('set functionality', () => {
+  it('stores a value that can be found in its bucket', () => {
+    const map = new HashMap();
+    map.set('Carlos', 'I am the value.');
+
+    const index = map.hash('Carlos');
+    expect(map.buckets[index]).toEqual([['Carlos', 'I am the value.']]);
+  });
+
+  it('overwrites the value when the same key is set again (update, not collision)', () => {
+    const map = new HashMap();
+    map.set('Carlos', 'I am the old value.');
+    map.set('Carlos', 'I am the new value.');
+
+    const index = map.hash('Carlos');
+    // Only ONE entry for 'Carlos', holding the latest value.
+    expect(map.buckets[index]).toEqual([['Carlos', 'I am the new value.']]);
+  });
+
+  it('keeps both entries when two different keys collide on the same bucket', () => {
+    const map = new HashMap();
+
+    // Find two different keys that hash to the same bucket index.
+    let keyA;
+    let keyB;
+    for (let i = 0; i < 1000; i += 1) {
+      const candidate = `key${i}`;
+      if (!keyA) {
+        keyA = candidate;
+      } else if (map.hash(candidate) === map.hash(keyA)) {
+        keyB = candidate;
+        break;
+      }
+    }
+
+    map.set(keyA, 'value A');
+    map.set(keyB, 'value B');
+
+    const index = map.hash(keyA);
+    expect(map.buckets[index]).toEqual([
+      [keyA, 'value A'],
+      [keyB, 'value B'],
+    ]);
+  });
+});
