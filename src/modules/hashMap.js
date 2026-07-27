@@ -59,25 +59,6 @@ class HashMap {
   }
 
   /**
-   * Searches a bucket's LinkedList for the node holding a given key.
-   * @param {LinkedList} bucket
-   * @param {string} key
-   * @returns {Node|null} the matching node, or null if not found.
-   */
-  #findEntryNode(bucket, key) {
-    let current = bucket.headNode;
-
-    while (current) {
-      if (current.value.key === key) {
-        return current;
-      }
-      current = current.nextNode;
-    }
-
-    return null;
-  }
-
-  /**
    * Assigns `value` to `key`. If `key` already exists anywhere in the
    * map, its value is overwritten instead of creating a duplicate entry.
    * @param {string} key
@@ -96,10 +77,12 @@ class HashMap {
 
     // Same key already present in this bucket's chain -> update in
     // place instead of appending a duplicate (this IS an update, not a
-    // collision, since it's the same key).
-    const existingNode = this.#findEntryNode(bucket, key);
-    if (existingNode) {
-      existingNode.value.value = value;
+    // collision, since it's the same key). `find()` returns the actual
+    // { key, value } object by reference, so mutating `.value` on it
+    // updates the real entry stored in the list.
+    const existingEntry = bucket.find((entry) => entry.key === key);
+    if (existingEntry) {
+      existingEntry.value = value;
       return;
     }
 
