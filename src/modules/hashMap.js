@@ -107,20 +107,124 @@ class HashMap {
     // Only NEW entries can push us over the load factor -- an update
     // never changes how many entries exist, so this check only needs
     // to run here, not in the update branch above.
-    while (this.#currentLength() / this.capacity >= this.loadFactor) {
+    while (this.length() / this.capacity >= this.loadFactor) {
       this.#grow();
     }
+  }
+
+  /**
+   * @param {string} key
+   * @returns {*} the value assigned to `key`, or `null` if the key
+   * isn't in the map.
+   */
+  get(key) {
+    const index = this.hash(key);
+    this.#assertIndexInBounds(index);
+
+    const bucket = this.buckets[index];
+    if (!bucket) {
+      return null;
+    }
+
+    const entry = bucket.find((candidate) => candidate.key === key);
+    return entry ? entry.value : null;
+  }
+
+  /**
+   * @param {string} key
+   * @returns {boolean} true if `key` exists in the map, false otherwise.
+   */
+  has(key) {
+    const index = this.hash(key);
+    this.#assertIndexInBounds(index);
+
+    const bucket = this.buckets[index];
+    if (!bucket) {
+      return false;
+    }
+
+    return bucket.find((candidate) => candidate.key === key) !== undefined;
+  }
+
+  /**
+   * Removes the entry for `key`, if present.
+   * @param {string} key
+   * @returns {boolean} true if an entry was found and removed, false
+   * if `key` wasn't in the map.
+   */
+  remove(key) {
+    const index = this.hash(key);
+    this.#assertIndexInBounds(index);
+
+    const bucket = this.buckets[index];
+    if (!bucket) {
+      return false;
+    }
+
+    // Walk the bucket's LinkedList using only its public API (size()/
+    // at()) to find the position of the matching key, then remove it
+    // by position with removeAt() -- LinkedList's own findIndex() only
+    // matches by strict equality, which doesn't help us here since we
+    // need to match a property (.key) of the stored { key, value } object.
+    for (let i = 0; i < bucket.size(); i += 1) {
+      if (bucket.at(i).key === key) {
+        bucket.removeAt(i);
+        return true;
+      }
+    }
+
+    return false;
   }
 
   /**
    * @returns {number} how many key-value entries currently exist across
    * all buckets.
    */
-  #currentLength() {
+  length() {
     return this.buckets.reduce(
       (total, bucket) => total + (bucket ? bucket.size() : 0),
       0,
     );
+  }
+
+  /**
+   * Removes every entry, resetting the map to an empty state (capacity
+   * is left unchanged; only the stored entries are cleared).
+   */
+  clear() {
+    this.buckets = new Array(this.capacity);
+  }
+
+  /**
+   * @returns {string[]} every key currently stored in the map, in
+   * bucket order (not insertion order).
+   */
+  keys() {
+    return this.#allEntries().map((entry) => entry.key);
+  }
+
+  /**
+   * @returns {*[]} every value currently stored in the map, in the
+   * same order as keys() (i.e. entries()[i] pairs with keys()[i]).
+   */
+  values() {
+    return this.#allEntries().map((entry) => entry.value);
+  }
+
+  /**
+   * Collects every { key, value } entry across all buckets, using only
+   * LinkedList's public API (size()/at()).
+   * @returns {{key: string, value: *}[]}
+   */
+  #allEntries() {
+    const entries = [];
+    this.buckets.forEach((bucket) => {
+      if (!bucket) return;
+      for (let i = 0; i < bucket.size(); i += 1) {
+        entries.push(bucket.at(i));
+      }
+    });
+    return entries;
   }
 
   /**
@@ -136,15 +240,8 @@ class HashMap {
    * #grow() call away from getting confusing mid-rebuild.
    */
   #grow() {
-    // Collect every existing entry FIRST, using only LinkedList's public
-    // API (size()/at()), before we throw the old buckets array away.
-    const allEntries = [];
-    this.buckets.forEach((bucket) => {
-      if (!bucket) return;
-      for (let i = 0; i < bucket.size(); i += 1) {
-        allEntries.push(bucket.at(i));
-      }
-    });
+    // Collect every existing entry BEFORE we throw the old buckets away.
+    const allEntries = this.#allEntries();
 
     this.capacity *= 2;
     this.buckets = new Array(this.capacity);
