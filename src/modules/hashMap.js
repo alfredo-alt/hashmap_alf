@@ -20,17 +20,11 @@ class HashMap {
     this.loadFactor = loadFactor;
     this.capacity = capacity;
     this.buckets = new Array(capacity);
-  }
-
-  /**
-   * @returns {number} how many key-value entries currently exist across
-   * all buckets.
-   */
-  get length() {
-    return this.buckets.reduce(
-      (total, bucket) => total + (bucket ? bucket.size : 0),
-      0,
-    );
+    // Maintained incrementally (set()/remove()/clear() update it directly)
+    // instead of recomputed by summing every bucket's size on each read --
+    // that would make every set() call cost O(n), turning building an
+    // n-entry map into O(n^2) overall.
+    this.length = 0;
   }
 
   /**
@@ -114,6 +108,7 @@ class HashMap {
     // Different/new key -> a real collision (or the bucket's first
     // entry). #appendToBucket creates the bucket's LinkedList if needed.
     this.#appendToBucket(index, key, value);
+    this.length += 1;
 
     // Only NEW entries can push us over the load factor -- an update
     // never changes how many entries exist, so this check only needs
@@ -182,6 +177,7 @@ class HashMap {
     for (const entry of bucket) {
       if (entry.key === key) {
         bucket.removeAt(position);
+        this.length -= 1;
         return true;
       }
       position += 1;
@@ -196,6 +192,7 @@ class HashMap {
    */
   clear() {
     this.buckets = new Array(this.capacity);
+    this.length = 0;
   }
 
   /**
