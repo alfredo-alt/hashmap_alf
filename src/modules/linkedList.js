@@ -23,6 +23,47 @@ class LinkedList {
   }
 
   /**
+   * @returns {number} the total number of nodes in the list.
+   */
+  get size() {
+    let count = 0;
+    let current = this.headNode;
+
+    // Walk the whole chain, counting one node per step, until we fall
+    // off the end (nextNode === null).
+    while (current) {
+      count += 1;
+      current = current.nextNode;
+    }
+
+    return count;
+  }
+
+  /**
+   * @returns {*} the value of the first node in the list, or
+   * `undefined` if the list is empty.
+   */
+  get head() {
+    return this.headNode ? this.headNode.value : undefined;
+  }
+
+  /**
+   * @returns {*} the value of the last node in the list, or
+   * `undefined` if the list is empty.
+   */
+  get tail() {
+    if (!this.headNode) {
+      return undefined;
+    }
+
+    let current = this.headNode;
+    while (current.nextNode) {
+      current = current.nextNode;
+    }
+    return current.value;
+  }
+
+  /**
    * Adds a new node containing `value` to the end of the list.
    * @param {*} value
    * @returns {LinkedList} this, so calls can be chained if desired.
@@ -60,47 +101,6 @@ class LinkedList {
     this.headNode = newNode;
 
     return this;
-  }
-
-  /**
-   * @returns {number} the total number of nodes in the list.
-   */
-  size() {
-    let count = 0;
-    let current = this.headNode;
-
-    // Walk the whole chain, counting one node per step, until we fall
-    // off the end (nextNode === null).
-    while (current) {
-      count += 1;
-      current = current.nextNode;
-    }
-
-    return count;
-  }
-
-  /**
-   * @returns {*} the value of the first node in the list, or
-   * `undefined` if the list is empty.
-   */
-  head() {
-    return this.headNode ? this.headNode.value : undefined;
-  }
-
-  /**
-   * @returns {*} the value of the last node in the list, or
-   * `undefined` if the list is empty.
-   */
-  tail() {
-    if (!this.headNode) {
-      return undefined;
-    }
-
-    let current = this.headNode;
-    while (current.nextNode) {
-      current = current.nextNode;
-    }
-    return current.value;
   }
 
   /**

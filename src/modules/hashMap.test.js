@@ -47,7 +47,7 @@ describe('set functionality', () => {
 
     const index = map.hash('Carlos');
     expect(map.buckets[index]).toBeInstanceOf(LinkedList);
-    expect(map.buckets[index].size()).toBe(1);
+    expect(map.buckets[index].size).toBe(1);
     expect(map.buckets[index].at(0)).toEqual({
       key: 'Carlos',
       value: 'I am the value.',
@@ -61,7 +61,7 @@ describe('set functionality', () => {
 
     const index = map.hash('Carlos');
     // Still only ONE node for 'Carlos', holding the latest value.
-    expect(map.buckets[index].size()).toBe(1);
+    expect(map.buckets[index].size).toBe(1);
     expect(map.buckets[index].at(0)).toEqual({
       key: 'Carlos',
       value: 'I am the new value.',
@@ -88,7 +88,7 @@ describe('set functionality', () => {
     map.set(keyB, 'value B');
 
     const index = map.hash(keyA);
-    expect(map.buckets[index].size()).toBe(2);
+    expect(map.buckets[index].size).toBe(2);
     expect(map.buckets[index].at(0)).toEqual({ key: keyA, value: 'value A' });
     expect(map.buckets[index].at(1)).toEqual({ key: keyB, value: 'value B' });
   });
@@ -243,7 +243,7 @@ describe('remove functionality', () => {
 describe('length functionality', () => {
   it('returns 0 for an empty map', () => {
     const map = new HashMap();
-    expect(map.length()).toBe(0);
+    expect(map.length).toBe(0);
   });
 
   it('counts entries across multiple buckets', () => {
@@ -251,14 +251,14 @@ describe('length functionality', () => {
     map.set('a', 1);
     map.set('b', 2);
     map.set('c', 3);
-    expect(map.length()).toBe(3);
+    expect(map.length).toBe(3);
   });
 
   it('does not count an update as a new entry', () => {
     const map = new HashMap();
     map.set('a', 1);
     map.set('a', 2);
-    expect(map.length()).toBe(1);
+    expect(map.length).toBe(1);
   });
 
   it('decreases after a removal', () => {
@@ -266,7 +266,7 @@ describe('length functionality', () => {
     map.set('a', 1);
     map.set('b', 2);
     map.remove('a');
-    expect(map.length()).toBe(1);
+    expect(map.length).toBe(1);
   });
 });
 
@@ -278,7 +278,7 @@ describe('clear functionality', () => {
 
     map.clear();
 
-    expect(map.length()).toBe(0);
+    expect(map.length).toBe(0);
     expect(map.has('a')).toBe(false);
     expect(map.has('b')).toBe(false);
   });

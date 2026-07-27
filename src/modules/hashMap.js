@@ -23,6 +23,17 @@ class HashMap {
   }
 
   /**
+   * @returns {number} how many key-value entries currently exist across
+   * all buckets.
+   */
+  get length() {
+    return this.buckets.reduce(
+      (total, bucket) => total + (bucket ? bucket.size : 0),
+      0,
+    );
+  }
+
+  /**
    * Produces a hash code for a given string key, guaranteed to fall
    * within [0, this.capacity).
    *
@@ -107,7 +118,7 @@ class HashMap {
     // Only NEW entries can push us over the load factor -- an update
     // never changes how many entries exist, so this check only needs
     // to run here, not in the update branch above.
-    while (this.length() / this.capacity >= this.loadFactor) {
+    while (this.length / this.capacity >= this.loadFactor) {
       this.#grow();
     }
   }
@@ -180,17 +191,6 @@ class HashMap {
   }
 
   /**
-   * @returns {number} how many key-value entries currently exist across
-   * all buckets.
-   */
-  length() {
-    return this.buckets.reduce(
-      (total, bucket) => total + (bucket ? bucket.size() : 0),
-      0,
-    );
-  }
-
-  /**
    * Removes every entry, resetting the map to an empty state (capacity
    * is left unchanged; only the stored entries are cleared).
    */
@@ -203,7 +203,14 @@ class HashMap {
    * bucket order (not insertion order).
    */
   keys() {
-    return this.#allEntries().map((entry) => entry.key);
+    const keysArray = [];
+    this.buckets.forEach((bucket) => {
+      if (!bucket) return;
+      for (const entry of bucket) {
+        keysArray.push(entry.key); // 🚀 Directo al grano
+      }
+    });
+    return keysArray;
   }
 
   /**
@@ -211,7 +218,14 @@ class HashMap {
    * same order as keys() (i.e. entries()[i] pairs with keys()[i]).
    */
   values() {
-    return this.#allEntries().map((entry) => entry.value);
+    const valuesArray = [];
+    this.buckets.forEach((bucket) => {
+      if (!bucket) return;
+      for (const entry of bucket) {
+        valuesArray.push(entry.value);
+      }
+    });
+    return valuesArray;
   }
 
   /**
@@ -221,7 +235,7 @@ class HashMap {
    * bucket from its head on every single call.
    * @returns {{key: string, value: *}[]}
    */
-  #allEntries() {
+  entries() {
     const entries = [];
     this.buckets.forEach((bucket) => {
       if (!bucket) return;
@@ -246,7 +260,7 @@ class HashMap {
    */
   #grow() {
     // Collect every existing entry BEFORE we throw the old buckets away.
-    const allEntries = this.#allEntries();
+    const allEntries = this.entries();
 
     this.capacity *= 2;
     this.buckets = new Array(this.capacity);

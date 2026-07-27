@@ -47,7 +47,7 @@ describe('prepend functionality', () => {
 describe('size functionality', () => {
   it('returns 0 for an empty list', () => {
     const list = new LinkedList();
-    expect(list.size()).toBe(0);
+    expect(list.size).toBe(0);
   });
 
   it('returns the correct count after several appends', () => {
@@ -55,42 +55,42 @@ describe('size functionality', () => {
     list.append(1);
     list.append(2);
     list.append(3);
-    expect(list.size()).toBe(3);
+    expect(list.size).toBe(3);
   });
 
   it('counts nodes added with prepend as well', () => {
     const list = new LinkedList();
     list.append(1);
     list.prepend(0);
-    expect(list.size()).toBe(2);
+    expect(list.size).toBe(2);
   });
 });
 
 describe('head functionality', () => {
   it('returns undefined for an empty list', () => {
     const list = new LinkedList();
-    expect(list.head()).toBeUndefined();
+    expect(list.head).toBeUndefined();
   });
 
   it('returns the value of the first node after appends', () => {
     const list = new LinkedList();
     list.append(1);
     list.append(2);
-    expect(list.head()).toBe(1);
+    expect(list.head).toBe(1);
   });
 
   it('reflects the new first node after a prepend', () => {
     const list = new LinkedList();
     list.append(1);
     list.prepend(0);
-    expect(list.head()).toBe(0);
+    expect(list.head).toBe(0);
   });
 });
 
 describe('tail functionality', () => {
   it('returns undefined for an empty list', () => {
     const list = new LinkedList();
-    expect(list.tail()).toBeUndefined();
+    expect(list.tail).toBeUndefined();
   });
 
   it('returns the value of the last node after appends', () => {
@@ -98,13 +98,13 @@ describe('tail functionality', () => {
     list.append(1);
     list.append(2);
     list.append(3);
-    expect(list.tail()).toBe(3);
+    expect(list.tail).toBe(3);
   });
 
   it('returns the only value when the list has a single node', () => {
     const list = new LinkedList();
     list.append(1);
-    expect(list.tail()).toBe(1);
+    expect(list.tail).toBe(1);
   });
 });
 
@@ -145,8 +145,8 @@ describe('pop functionality', () => {
     list.append(3);
 
     expect(list.pop()).toBe(1);
-    expect(list.head()).toBe(2);
-    expect(list.size()).toBe(2);
+    expect(list.head).toBe(2);
+    expect(list.size).toBe(2);
   });
 
   it('leaves the list empty after popping its only node', () => {
@@ -154,8 +154,8 @@ describe('pop functionality', () => {
     list.append(1);
     list.pop();
 
-    expect(list.size()).toBe(0);
-    expect(list.head()).toBeUndefined();
+    expect(list.size).toBe(0);
+    expect(list.head).toBeUndefined();
   });
 });
 
@@ -379,8 +379,8 @@ describe('removeAt functionality', () => {
 
     list.removeAt(0);
 
-    expect(list.size()).toBe(0);
-    expect(list.head()).toBeUndefined();
+    expect(list.size).toBe(0);
+    expect(list.head).toBeUndefined();
   });
 
   it('throws a RangeError when called on an empty list', () => {
