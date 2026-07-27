@@ -161,16 +161,19 @@ class HashMap {
       return false;
     }
 
-    // Walk the bucket's LinkedList using only its public API (size()/
-    // at()) to find the position of the matching key, then remove it
-    // by position with removeAt() -- LinkedList's own findIndex() only
-    // matches by strict equality, which doesn't help us here since we
-    // need to match a property (.key) of the stored { key, value } object.
-    for (let i = 0; i < bucket.size(); i += 1) {
-      if (bucket.at(i).key === key) {
-        bucket.removeAt(i);
+    // Walk the bucket's LinkedList ONCE (via for...of / its own
+    // iterator) to find the position of the matching key, tracking the
+    // index ourselves so we can still call removeAt(i) -- LinkedList's
+    // own findIndex() only matches by strict equality, which doesn't
+    // help us here since we need to match a property (.key) of the
+    // stored { key, value } object, not the whole object itself.
+    let position = 0;
+    for (const entry of bucket) {
+      if (entry.key === key) {
+        bucket.removeAt(position);
         return true;
       }
+      position += 1;
     }
 
     return false;
@@ -212,16 +215,18 @@ class HashMap {
   }
 
   /**
-   * Collects every { key, value } entry across all buckets, using only
-   * LinkedList's public API (size()/at()).
+   * Collects every { key, value } entry across all buckets. Uses
+   * `for...of` (single pass per bucket, via LinkedList's own iterator)
+   * instead of calling `at(i)` in a loop, which would re-walk each
+   * bucket from its head on every single call.
    * @returns {{key: string, value: *}[]}
    */
   #allEntries() {
     const entries = [];
     this.buckets.forEach((bucket) => {
       if (!bucket) return;
-      for (let i = 0; i < bucket.size(); i += 1) {
-        entries.push(bucket.at(i));
+      for (const entry of bucket) {
+        entries.push(entry);
       }
     });
     return entries;
