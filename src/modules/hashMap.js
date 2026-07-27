@@ -59,6 +59,23 @@ class HashMap {
   }
 
   /**
+   * Low-level insertion: creates the bucket's LinkedList if it doesn't
+   * exist yet, then appends the entry. Doesn't check for existing keys
+   * or trigger growth -- callers are responsible for that (set() checks
+   * for updates/growth; #grow() calls this only with keys it already
+   * knows are unique, while rebuilding buckets).
+   * @param {number} index
+   * @param {string} key
+   * @param {*} value
+   */
+  #appendToBucket(index, key, value) {
+    if (!this.buckets[index]) {
+      this.buckets[index] = new LinkedList();
+    }
+    this.buckets[index].append({ key, value });
+  }
+
+  /**
    * Assigns `value` to `key`. If `key` already exists anywhere in the
    * map, its value is overwritten instead of creating a duplicate entry.
    * @param {string} key
@@ -68,27 +85,24 @@ class HashMap {
     const index = this.hash(key);
     this.#assertIndexInBounds(index);
 
-    // First entry ever landing on this bucket: start its own LinkedList.
-    if (!this.buckets[index]) {
-      this.buckets[index] = new LinkedList();
-    }
-
-    const bucket = this.buckets[index];
-
     // Same key already present in this bucket's chain -> update in
     // place instead of appending a duplicate (this IS an update, not a
     // collision, since it's the same key). `find()` returns the actual
     // { key, value } object by reference, so mutating `.value` on it
     // updates the real entry stored in the list.
-    const existingEntry = bucket.find((entry) => entry.key === key);
-    if (existingEntry) {
-      existingEntry.value = value;
-      return;
+    if (this.buckets[index]) {
+      const existingEntry = this.buckets[index].find(
+        (entry) => entry.key === key,
+      );
+      if (existingEntry) {
+        existingEntry.value = value;
+        return;
+      }
     }
 
-    // Different key that happens to hash to the same index -> a real
-    // collision. Just append it alongside whatever else is already there.
-    bucket.append({ key, value });
+    // Different/new key -> a real collision (or the bucket's first
+    // entry). #appendToBucket creates the bucket's LinkedList if needed.
+    this.#appendToBucket(index, key, value);
 
     // Only NEW entries can push us over the load factor -- an update
     // never changes how many entries exist, so this check only needs
@@ -113,6 +127,13 @@ class HashMap {
    * Doubles `capacity` and rebuilds `buckets` from scratch, re-hashing
    * every existing entry into its new bucket (since hash codes depend
    * on `capacity`, indexes shift once it changes).
+   *
+   * Deliberately calls #appendToBucket() directly here instead of
+   * set(): every key being re-inserted is already known to be unique
+   * (it came from a valid map), so the update-check in set() would be
+   * wasted work, and set()'s own growth-check would re-run on every
+   * single re-insertion -- needlessly expensive and one recursive
+   * #grow() call away from getting confusing mid-rebuild.
    */
   #grow() {
     // Collect every existing entry FIRST, using only LinkedList's public
@@ -131,11 +152,7 @@ class HashMap {
     // Re-insert every entry: this.hash() will now spread them across
     // the new, larger set of buckets.
     allEntries.forEach(({ key, value }) => {
-      const index = this.hash(key);
-      if (!this.buckets[index]) {
-        this.buckets[index] = new LinkedList();
-      }
-      this.buckets[index].append({ key, value });
+      this.#appendToBucket(this.hash(key), key, value);
     });
   }
 }
