@@ -90,9 +90,53 @@ class HashMap {
     // collision. Just append it alongside whatever else is already there.
     bucket.append({ key, value });
 
-    // NOTE: growing the buckets when the load factor is exceeded will
-    // be wired in once we build length() -- Odin's assignment itself
-    // suggests leaving that part for later.
+    // Only NEW entries can push us over the load factor -- an update
+    // never changes how many entries exist, so this check only needs
+    // to run here, not in the update branch above.
+    while (this.#currentLength() / this.capacity >= this.loadFactor) {
+      this.#grow();
+    }
+  }
+
+  /**
+   * @returns {number} how many key-value entries currently exist across
+   * all buckets.
+   */
+  #currentLength() {
+    return this.buckets.reduce(
+      (total, bucket) => total + (bucket ? bucket.size() : 0),
+      0,
+    );
+  }
+
+  /**
+   * Doubles `capacity` and rebuilds `buckets` from scratch, re-hashing
+   * every existing entry into its new bucket (since hash codes depend
+   * on `capacity`, indexes shift once it changes).
+   */
+  #grow() {
+    // Collect every existing entry FIRST, using only LinkedList's public
+    // API (size()/at()), before we throw the old buckets array away.
+    const allEntries = [];
+    this.buckets.forEach((bucket) => {
+      if (!bucket) return;
+      for (let i = 0; i < bucket.size(); i += 1) {
+        allEntries.push(bucket.at(i));
+      }
+    });
+
+    this.capacity *= 2;
+    this.buckets = new Array(this.capacity);
+
+    // Re-insert every entry: this.hash() will now spread them across
+    // the new, larger set of buckets.
+    allEntries.forEach(({ key, value }) => {
+      const index = this.hash(key);
+      if (!this.buckets[index]) {
+        this.buckets[index] = new LinkedList();
+      }
+      this.buckets[index].append({ key, value });
+    });
   }
 }
 
