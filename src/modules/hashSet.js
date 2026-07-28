@@ -13,6 +13,8 @@ import { HashMap } from './hashMap.js';
  * us expose only the subset of the API that actually fits a set.
  */
 class HashSet {
+  #map;
+
   /**
    * @param {number} loadFactor - forwarded to the internal HashMap.
    * @param {number} capacity - forwarded to the internal HashMap.
@@ -21,7 +23,12 @@ class HashSet {
     this.#map = new HashMap(loadFactor, capacity);
   }
 
-  #map;
+  /**
+   * @returns {number} how many keys are currently in the set.
+   */
+  get length() {
+    return this.#map.length;
+  }
 
   /**
    * Adds `key` to the set. If it's already present, this is a no-op
@@ -58,13 +65,6 @@ class HashSet {
    */
   clear() {
     this.#map.clear();
-  }
-
-  /**
-   * @returns {number} how many keys are currently in the set.
-   */
-  get length() {
-    return this.#map.length;
   }
 
   /**
